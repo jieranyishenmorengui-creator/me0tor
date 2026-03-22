@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "leaveshack",
+  "version": "${version}",
+  "name": "LeavesHack",
+  "description": "基于leaves一些插件的自动补给0152孑然",
+  "authors": [
+    "00011152"
+  ],
+  "accessWidener": "leavesHack.accesswidener",
+  "contact": {
+    "repo": "https://github.com/jieranyishenmorengui-creator/meteor-addon-template"
+  },
+  "icon": "assets/template/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "meteor": [
+      "com.dev.leavesHack.LeavesHack"
+    ]
+  },
+  "mixins": [
+    "addon-template.mixins.json",
+    "leavesHack.mixins.json"
+  ],
+  "custom": {
+    "meteor-client:color": "225,25,25"
+  },
+  "depends": {
+    "java": ">=21",
+    "minecraft": ["1.21.1"],
+    "meteor-client": "*"
+  }
+}

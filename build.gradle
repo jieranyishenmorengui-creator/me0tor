@@ -1,0 +1,64 @@
+plugins {
+    id "fabric-loom" version "1.14.10"
+}
+
+base {
+    archivesName = project.archives_base_name
+    version = project.mod_version
+    group = project.maven_group
+}
+
+// --- 核心修正：配置 Loom 加载 Access Widener ---
+loom {
+    // 必须指向你 resources 文件夹下的那个文件名
+    accessWidenerPath = file("src/main/resources/leavesHack.accesswidener")
+}
+
+repositories {
+    flatDir {
+        dir 'libs'
+    }
+    mavenCentral()
+    maven { name = "Meteor"; url = "https://maven.meteordev.org/releases" }
+    maven { name = "MeteorSnapshots"; url = "https://maven.meteordev.org/snapshots" }
+    maven { name = "Modrinth"; url = "https://api.modrinth.com/maven" }
+}
+
+dependencies {
+    // Fabric 核心
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // Meteor Client
+    modImplementation "meteordevelopment:meteor-client:${project.meteor_version}"
+
+    // --- 修改重点：移除 include，仅保留 modImplementation ---
+    // 这样 Gradle 能够链接到 Baritone，但不会尝试将其“嵌套”打包，从而避免报错
+    modImplementation files('libs/baritone-unoptimized-fabric-1.11.2.jar')
+
+    // Litematica 及其前置
+    modCompileOnly "maven.modrinth:malilib:${project.malilib_version}"
+    modCompileOnly "maven.modrinth:litematica:${project.litematica_version}"
+}
+
+tasks {
+    processResources {
+        inputs.property "version", project.version
+        inputs.property "mc_version", project.minecraft_version
+        filesMatching("fabric.mod.json") {
+            expand "version": project.version, "mc_version": project.minecraft_version
+        }
+    }
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        it.options.encoding = "UTF-8"
+        // 确保编译器使用 Java 21
+        it.options.release = 21
+    }
+}
